@@ -1,0 +1,104 @@
+
+USE FashionStoreDB;
+GO
+
+CREATE TABLE ProductSuppliers (
+    ProductSupplierID INT PRIMARY KEY IDENTITY(1,1),
+    ProductID INT NOT NULL,
+    SupplierID INT NOT NULL,
+    SupplierPrice DECIMAL(10,2) NOT NULL,
+
+    FOREIGN KEY (ProductID)
+        REFERENCES Products(ProductID),
+
+    FOREIGN KEY (SupplierID)
+        REFERENCES Suppliers(SupplierID),
+
+    CHECK (SupplierPrice >= 0),
+
+    CONSTRAINT UQ_ProductSupplier
+        UNIQUE (ProductID, SupplierID)
+);
+GO
+
+
+
+
+SELECT * FROM Suppliers;
+
+SELECT * FROM ProductSuppliers;
+
+
+
+
+INSERT INTO ProductSuppliers
+    (ProductID, SupplierID, SupplierPrice)
+VALUES
+(1, 1, 18),
+(1, 2, 20),
+(2, 1, 25),
+(2, 9, 27),
+(3, 9, 22),
+(3, 5, 24),
+(4, 2, 35),
+(4, 6, 38),
+(5, 2, 45),
+(5, 3, 48),
+(6, 3, 55),
+(6, 5, 58),
+(7, 3, 60),
+(8, 3, 65),
+(9, 2, 50),
+(10, 2, 55),
+(11, 7, 40),
+(12, 7, 48),
+(13, 1, 45),
+(14, 9, 55),
+(15, 1, 38),
+(16, 10, 70),
+(17, 3, 85),
+(18, 7, 25),
+(19, 3, 35),
+(20, 7, 20);
+GO
+
+SELECT * FROM ProductSuppliers;
+
+___________________________________
+
+
+INSERT INTO ProductSuppliers
+    (ProductID, SupplierID, SupplierPrice)
+
+SELECT
+    p.ProductID,
+
+    ((p.ProductID * 3 + s.SupplierNumber - 1) % 12) + 1,
+
+    p.CostPrice
+
+FROM Products p
+
+CROSS JOIN
+(
+    SELECT 1 AS SupplierNumber
+    UNION ALL
+    SELECT 2
+) s
+
+WHERE p.ProductID BETWEEN 21 AND 100
+
+AND NOT EXISTS
+(
+    SELECT 1
+    FROM ProductSuppliers ps
+    WHERE ps.ProductID = p.ProductID
+      AND ps.SupplierID =
+          ((p.ProductID * 3 + s.SupplierNumber - 1) % 12) + 1
+);
+GO
+
+SELECT COUNT(*) AS TotalProductSuppliers
+FROM ProductSuppliers;
+
+

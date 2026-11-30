@@ -1,0 +1,243 @@
+
+USE FashionStoreDB;
+GO
+
+SELECT 'Categories' AS TableName, COUNT(*) AS TotalRows
+FROM Categories
+
+UNION ALL
+SELECT 'Products', COUNT(*) FROM Products
+
+UNION ALL
+SELECT 'ProductVariants', COUNT(*) FROM ProductVariants
+
+UNION ALL
+SELECT 'Customers', COUNT(*) FROM Customers
+
+UNION ALL
+SELECT 'SalesOrders', COUNT(*) FROM SalesOrders
+
+UNION ALL
+SELECT 'SalesOrderDetails', COUNT(*) FROM SalesOrderDetails
+
+UNION ALL
+SELECT 'Payments', COUNT(*) FROM Payments
+
+UNION ALL
+SELECT 'Suppliers', COUNT(*) FROM Suppliers
+
+UNION ALL
+SELECT 'ProductSuppliers', COUNT(*) FROM ProductSuppliers
+
+UNION ALL
+SELECT 'Returns', COUNT(*) FROM Returns
+
+UNION ALL
+SELECT 'ReturnDetails', COUNT(*) FROM ReturnDetails;
+GO
+
+
+
+
+-- 1. Orders without valid customers
+SELECT COUNT(*) AS OrdersWithoutCustomers
+FROM SalesOrders o
+LEFT JOIN Customers c
+    ON o.CustomerID = c.CustomerID
+WHERE c.CustomerID IS NULL;
+
+
+-- 2. Order details without valid orders
+SELECT COUNT(*) AS DetailsWithoutOrders
+FROM SalesOrderDetails d
+LEFT JOIN SalesOrders o
+    ON d.OrderID = o.OrderID
+WHERE o.OrderID IS NULL;
+
+
+-- 3. Order details without valid variants
+SELECT COUNT(*) AS DetailsWithoutVariants
+FROM SalesOrderDetails d
+LEFT JOIN ProductVariants v
+    ON d.VariantID = v.VariantID
+WHERE v.VariantID IS NULL;
+
+
+-- 4. Payments without valid orders
+SELECT COUNT(*) AS PaymentsWithoutOrders
+FROM Payments p
+LEFT JOIN SalesOrders o
+    ON p.OrderID = o.OrderID
+WHERE o.OrderID IS NULL;
+
+
+-- 5. Product variants without valid products
+SELECT COUNT(*) AS VariantsWithoutProducts
+FROM ProductVariants v
+LEFT JOIN Products p
+    ON v.ProductID = p.ProductID
+WHERE p.ProductID IS NULL;
+GO
+
+
+
+-- 1. Return details linked to the wrong order
+SELECT COUNT(*) AS ReturnsWithWrongOrder
+FROM ReturnDetails rd
+INNER JOIN Returns r
+    ON rd.ReturnID = r.ReturnID
+INNER JOIN SalesOrderDetails d
+    ON rd.OrderDetailID = d.OrderDetailID
+WHERE r.OrderID <> d.OrderID;
+
+
+-- 2. Return quantity greater than purchased quantity
+SELECT COUNT(*) AS ReturnsExceedingPurchasedQuantity
+FROM
+(
+    SELECT
+        rd.OrderDetailID,
+        SUM(rd.ReturnQuantity) AS TotalReturned
+    FROM ReturnDetails rd
+    GROUP BY rd.OrderDetailID
+) x
+INNER JOIN SalesOrderDetails d
+    ON x.OrderDetailID = d.OrderDetailID
+WHERE x.TotalReturned > d.Quantity;
+
+
+-- 3. Returns without details
+SELECT COUNT(*) AS ReturnsWithoutDetails
+FROM Returns r
+LEFT JOIN ReturnDetails rd
+    ON r.ReturnID = rd.ReturnID
+WHERE rd.ReturnID IS NULL;
+GO
+
+
+
+
+
+SELECT
+    r.ReturnID,
+    r.OrderID AS ReturnOrderID,
+    rd.ReturnDetailID,
+    rd.OrderDetailID,
+    d.OrderID AS ActualOrderID,
+    rd.ReturnQuantity,
+    rd.ReturnReason
+
+FROM ReturnDetails rd
+
+INNER JOIN Returns r
+    ON rd.ReturnID = r.ReturnID
+
+INNER JOIN SalesOrderDetails d
+    ON rd.OrderDetailID = d.OrderDetailID
+
+WHERE r.OrderID <> d.OrderID;
+
+
+
+
+
+SELECT
+    OrderID,
+    CustomerID,
+    OrderDate,
+    OrderStatus
+FROM SalesOrders
+WHERE OrderID IN (23, 24);
+
+
+
+
+SELECT
+    o.OrderID,
+    d.OrderDetailID,
+    p.ProductName,
+    v.Color,
+    v.Size,
+    d.Quantity,
+    d.UnitPrice
+
+FROM SalesOrders o
+
+INNER JOIN SalesOrderDetails d
+    ON o.OrderID = d.OrderID
+
+INNER JOIN ProductVariants v
+    ON d.VariantID = v.VariantID
+
+INNER JOIN Products p
+    ON v.ProductID = p.ProductID
+
+WHERE o.OrderID IN (23, 24)
+
+ORDER BY o.OrderID, d.OrderDetailID;
+
+
+
+
+
+UPDATE Returns
+SET OrderID = 24
+WHERE ReturnID = 7
+  AND OrderID = 23;
+GO
+
+
+
+
+UPDATE Returns
+SET OrderID = 24
+WHERE ReturnID = 7
+  AND OrderID = 23;
+GO
+
+
+
+
+
+SELECT
+    ReturnID,
+    OrderID,
+    ReturnStatus
+FROM Returns
+WHERE ReturnID = 7;
+
+
+
+
+-- 1. Wrong order relationship
+SELECT COUNT(*) AS ReturnsWithWrongOrder
+FROM ReturnDetails rd
+INNER JOIN Returns r
+    ON rd.ReturnID = r.ReturnID
+INNER JOIN SalesOrderDetails d
+    ON rd.OrderDetailID = d.OrderDetailID
+WHERE r.OrderID <> d.OrderID;
+
+
+-- 2. Returned quantity greater than purchased
+SELECT COUNT(*) AS ReturnsExceedingPurchasedQuantity
+FROM
+(
+    SELECT
+        OrderDetailID,
+        SUM(ReturnQuantity) AS TotalReturned
+    FROM ReturnDetails
+    GROUP BY OrderDetailID
+) x
+INNER JOIN SalesOrderDetails d
+    ON x.OrderDetailID = d.OrderDetailID
+WHERE x.TotalReturned > d.Quantity;
+
+
+-- 3. Returns without details
+SELECT COUNT(*) AS ReturnsWithoutDetails
+FROM Returns r
+LEFT JOIN ReturnDetails rd
+    ON r.ReturnID = rd.ReturnID
+WHERE rd.ReturnID IS NULL;
+GO

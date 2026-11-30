@@ -1,0 +1,107 @@
+USE FashionStoreDB;
+
+CREATE TABLE Payments (
+PaymentID INT PRIMARY KEY IDENTITY (1,1),
+OrderID INT NOT NULL,
+PaymentDate DATETIME NOT NULL DEFAULT GETDATE(),
+PaymentMethod VARCHAR(30) NOT NULL,
+Amount DECIMAL(10,2) NOT NULL,
+PaymentStatus VARCHAR(20) NOT NULL DEFAULT 'Completed',
+
+FOREIGN KEY (OrderID)
+REFERENCES SalesOrders(OrderID),
+
+CHECK (PaymentMethod IN ('Cash', 'Card', 'Bank Transfer')),
+
+CHECK (Amount > 0),
+
+CHECK (PaymentStatus IN ('Pending', 'Completed', 'Failed', 'Refunded'))
+
+);
+GO
+
+
+SELECT *
+FROM Payments;
+
+
+
+
+INSERT INTO Payments
+    (OrderID, PaymentDate, PaymentMethod, Amount, PaymentStatus)
+VALUES
+(1, '2026-01-05', 'Card', 155, 'Completed'),
+(2, '2026-01-06', 'Cash', 215, 'Completed'),
+(3, '2026-01-08', 'Card', 260, 'Completed'),
+(4, '2026-01-12', 'Bank Transfer', 155, 'Completed'),
+(5, '2026-01-15', 'Card', 163, 'Pending'),
+(6, '2026-01-18', 'Cash', 144, 'Completed'),
+(7, '2026-01-20', 'Card', 45, 'Failed'),
+(8, '2026-01-25', 'Card', 240, 'Completed'),
+(9, '2026-02-02', 'Cash', 235, 'Completed'),
+(10, '2026-02-05', 'Card', 230, 'Pending'),
+(11, '2026-02-09', 'Bank Transfer', 175, 'Completed'),
+(12, '2026-02-12', 'Card', 130, 'Completed'),
+(13, '2026-02-15', 'Cash', 175, 'Completed'),
+(14, '2026-02-18', 'Card', 65, 'Failed'),
+(15, '2026-02-22', 'Card', 177, 'Completed'),
+(16, '2026-03-01', 'Bank Transfer', 305, 'Completed'),
+(17, '2026-03-05', 'Cash', 175, 'Completed'),
+(18, '2026-03-08', 'Card', 45, 'Pending'),
+(19, '2026-03-12', 'Card', 325, 'Completed'),
+(20, '2026-03-15', 'Cash', 220, 'Completed'),
+(21, '2026-03-20', 'Card', 260, 'Completed'),
+(22, '2026-03-22', 'Bank Transfer', 45, 'Failed'),
+(23, '2026-03-25', 'Card', 195, 'Completed'),
+(24, '2026-03-28', 'Cash', 104, 'Completed'),
+(25, '2026-04-02', 'Card', 203, 'Completed'),
+(26, '2026-04-05', 'Card', 110, 'Pending'),
+(27, '2026-04-08', 'Cash', 135, 'Completed'),
+(28, '2026-04-12', 'Bank Transfer', 205, 'Completed'),
+(29, '2026-04-15', 'Card', 150, 'Completed'),
+(30, '2026-04-18', 'Cash', 390, 'Completed');
+GO
+
+SELECT * FROM Payments;
+
+__________________________________________________
+
+INSERT INTO Payments
+    (OrderID, PaymentMethod, Amount, PaymentStatus)
+
+SELECT
+    o.OrderID,
+
+    CASE
+        WHEN o.OrderID % 3 = 0 THEN 'Cash'
+        WHEN o.OrderID % 3 = 1 THEN 'Card'
+        ELSE 'Bank Transfer'
+    END,
+
+    SUM(d.Quantity * d.UnitPrice),
+
+    CASE
+        WHEN o.OrderStatus = 'Completed' THEN 'Completed'
+        WHEN o.OrderStatus = 'Pending' THEN 'Pending'
+        ELSE 'Failed'
+    END
+
+FROM SalesOrders o
+
+INNER JOIN SalesOrderDetails d
+    ON o.OrderID = d.OrderID
+
+WHERE NOT EXISTS
+(
+    SELECT 1
+    FROM Payments p
+    WHERE p.OrderID = o.OrderID
+)
+
+GROUP BY
+    o.OrderID,
+    o.OrderStatus;
+GO
+
+SELECT COUNT(*) AS TotalPayments
+FROM Payments;

@@ -1,0 +1,96 @@
+USE FashionStoreDB;
+GO
+
+CREATE TABLE Customers (
+CustomerID INT PRIMARY KEY IDENTITY(1,1),
+FirstName VARCHAR(50) NOT NULL,
+LastName VARCHAR(50) NOT NULL,
+Email VARCHAR (100) UNIQUE,
+Phone VARCHAR(20),
+City VARCHAR(50),
+RegistrationDate DATE NOT NULL DEFAULT GETDATE()
+);
+GO
+
+
+SELECT*
+FROM Customers;
+
+
+
+INSERT INTO Customers
+    (FirstName, LastName, Email, Phone, City)
+VALUES
+('Ahmed', 'Ali', 'ahmed.ali@email.com', '0501000001', 'Jeddah'),
+('Sara', 'Mohammed', 'sara.m@email.com', '0501000002', 'Riyadh'),
+('Omar', 'Hassan', 'omar.h@email.com', '0501000003', 'Dammam'),
+('Nora', 'Khalid', 'nora.k@email.com', '0501000004', 'Jeddah'),
+('Faisal', 'Saleh', 'faisal.s@email.com', '0501000005', 'Makkah'),
+('Mona', 'Ahmed', 'mona.a@email.com', '0501000006', 'Riyadh'),
+('Yousef', 'Omar', 'yousef.o@email.com', '0501000007', 'Madinah'),
+('Lina', 'Ali', 'lina.ali@email.com', '0501000008', 'Jeddah'),
+('Khaled', 'Sami', 'khaled.s@email.com', '0501000009', 'Khobar'),
+('Fatima', 'Noor', 'fatima.n@email.com', '0501000010', 'Riyadh'),
+('Rayan', 'Adel', 'rayan.a@email.com', '0501000011', 'Jeddah'),
+('Huda', 'Salem', 'huda.s@email.com', '0501000012', 'Taif'),
+('Abdullah', 'Nasser', 'abdullah.n@email.com', '0501000013', 'Dammam'),
+('Reem', 'Fahad', 'reem.f@email.com', '0501000014', 'Makkah'),
+('Majed', 'Ibrahim', 'majed.i@email.com', '0501000015', 'Riyadh'),
+('Dana', 'Khalid', 'dana.k@email.com', '0501000016', 'Jeddah'),
+('Saad', 'Mohammed', 'saad.m@email.com', '0501000017', 'Madinah'),
+('Amal', 'Hassan', 'amal.h@email.com', '0501000018', 'Khobar'),
+('Turki', 'Saleh', 'turki.s@email.com', '0501000019', 'Jeddah'),
+('Rana', 'Ahmed', 'rana.a@email.com', '0501000020', 'Riyadh');
+GO
+
+SELECT * FROM Customers;
+
+
+
+
+USE FashionStoreDB;
+GO
+
+;WITH Numbers AS
+(
+    SELECT 1 AS n
+
+    UNION ALL
+
+    SELECT n + 1
+    FROM Numbers
+    WHERE n < 300
+)
+
+INSERT INTO Customers
+    (FirstName, LastName, Email, Phone, City, RegistrationDate)
+
+SELECT
+    CONCAT('Customer', n),
+    'Fashion',
+    CONCAT('customer', n, '@fashionmail.com'),
+    CONCAT('055', RIGHT('0000000' + CAST(1000000 + n AS VARCHAR(7)), 7)),
+
+    CASE n % 5
+        WHEN 0 THEN 'Jeddah'
+        WHEN 1 THEN 'Riyadh'
+        WHEN 2 THEN 'Dammam'
+        WHEN 3 THEN 'Makkah'
+        ELSE 'Madinah'
+    END,
+
+    DATEADD(DAY, -(n % 365), CAST(GETDATE() AS DATE))
+
+FROM Numbers
+WHERE NOT EXISTS
+(
+    SELECT 1
+    FROM Customers c
+    WHERE c.Email = CONCAT('customer', n, '@fashionmail.com')
+)
+OPTION (MAXRECURSION 0);
+GO
+
+SELECT COUNT(*) AS TotalCustomers
+FROM Customers;
+

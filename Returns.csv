@@ -1,0 +1,36 @@
+
+USE FashionStoreDB;
+GO
+
+CREATE TABLE Returns (
+    ReturnID INT PRIMARY KEY IDENTITY(1,1),
+    OrderID INT NOT NULL,
+    ReturnDate DATETIME NOT NULL DEFAULT GETDATE(),
+    ReturnStatus VARCHAR(20) NOT NULL DEFAULT 'Requested',
+
+    FOREIGN KEY (OrderID)
+        REFERENCES SalesOrders(OrderID),
+
+    CHECK (ReturnStatus IN
+        ('Requested', 'Approved', 'Rejected', 'Completed'))
+);
+GO
+
+
+
+INSERT INTO Returns
+    (OrderID, ReturnDate, ReturnStatus)
+VALUES
+(2, '2026-01-10', 'Completed'),
+(5, '2026-01-18', 'Approved'),
+(8, '2026-01-28', 'Requested'),
+(11, '2026-02-12', 'Completed'),
+(15, '2026-02-25', 'Rejected'),
+(19, '2026-03-16', 'Completed'),
+(23, '2026-03-29', 'Approved'),
+(25, '2026-04-08', 'Requested'),
+(28, '2026-04-17', 'Completed'),
+(30, '2026-04-22', 'Approved');
+GO
+
+SELECT * FROM Returns;

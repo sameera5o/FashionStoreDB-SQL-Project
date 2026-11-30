@@ -1,0 +1,26 @@
+USE FashionStoreDB;
+GO
+
+CREATE TABLE Categories (
+CategoryID INT PRIMARY KEY IDENTITY(1,1),
+CategoryName VARCHAR(50) NOT NULL UNIQUE);
+GO
+
+
+SELECT*
+FROM Categories;
+
+
+INSERT INTO Categories (CategoryName)
+VALUES
+('T-Shirts'),
+('Shirts'),
+('Jeans'),
+('Trousers'),
+('Dresses'),
+('Hoodies'),
+('Sweatshirts'),
+('Jackets'),
+('Shorts'),
+('Casual Tops');
+GO

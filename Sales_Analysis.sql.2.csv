@@ -1,0 +1,320 @@
+
+USE FashionStoreDB;
+GO
+
+SELECT
+    SUM(d.Quantity * d.UnitPrice) AS TotalSales
+
+FROM SalesOrders o
+
+INNER JOIN SalesOrderDetails d
+    ON o.OrderID = d.OrderID
+
+WHERE o.OrderStatus = 'Completed';
+GO
+
+
+
+
+SELECT
+    YEAR(o.OrderDate) AS SalesYear,
+    MONTH(o.OrderDate) AS SalesMonth,
+    SUM(d.Quantity * d.UnitPrice) AS MonthlySales
+
+FROM SalesOrders o
+
+INNER JOIN SalesOrderDetails d
+    ON o.OrderID = d.OrderID
+
+WHERE o.OrderStatus = 'Completed'
+
+GROUP BY
+    YEAR(o.OrderDate),
+    MONTH(o.OrderDate)
+
+ORDER BY
+    SalesYear,
+    SalesMonth;
+GO
+
+
+
+
+
+SELECT TOP 10
+    p.ProductName,
+    SUM(d.Quantity) AS TotalQuantitySold,
+    SUM(d.Quantity * d.UnitPrice) AS TotalRevenue
+
+FROM SalesOrderDetails d
+
+INNER JOIN SalesOrders o
+    ON d.OrderID = o.OrderID
+
+INNER JOIN ProductVariants v
+    ON d.VariantID = v.VariantID
+
+INNER JOIN Products p
+    ON v.ProductID = p.ProductID
+
+WHERE o.OrderStatus = 'Completed'
+
+GROUP BY p.ProductName
+
+ORDER BY TotalQuantitySold DESC;
+GO
+
+
+
+
+
+SELECT
+    c.CategoryName,
+    SUM(d.Quantity) AS TotalQuantitySold,
+    SUM(d.Quantity * d.UnitPrice) AS TotalRevenue
+
+FROM SalesOrderDetails d
+
+INNER JOIN SalesOrders o
+    ON d.OrderID = o.OrderID
+
+INNER JOIN ProductVariants v
+    ON d.VariantID = v.VariantID
+
+INNER JOIN Products p
+    ON v.ProductID = p.ProductID
+
+INNER JOIN Categories c
+    ON p.CategoryID = c.CategoryID
+
+WHERE o.OrderStatus = 'Completed'
+
+GROUP BY c.CategoryName
+
+ORDER BY TotalRevenue DESC;
+GO
+
+
+
+
+
+
+SELECT TOP 10
+    c.CustomerID,
+    c.FirstName,
+    c.LastName,
+    COUNT(DISTINCT o.OrderID) AS TotalOrders,
+    SUM(d.Quantity * d.UnitPrice) AS TotalSpent
+
+FROM Customers c
+
+INNER JOIN SalesOrders o
+    ON c.CustomerID = o.CustomerID
+
+INNER JOIN SalesOrderDetails d
+    ON o.OrderID = d.OrderID
+
+WHERE o.OrderStatus = 'Completed'
+
+GROUP BY
+    c.CustomerID,
+    c.FirstName,
+    c.LastName
+
+ORDER BY TotalSpent DESC;
+GO
+
+
+
+
+
+SELECT
+    SUM(d.Quantity * d.UnitPrice) AS TotalRevenue,
+
+    SUM(d.Quantity * p.CostPrice) AS TotalCost,
+
+    SUM(d.Quantity * (d.UnitPrice - p.CostPrice))
+        AS TotalProfit,
+
+    CAST(
+        SUM(d.Quantity * (d.UnitPrice - p.CostPrice)) * 100.0
+        / NULLIF(SUM(d.Quantity * d.UnitPrice), 0)
+        AS DECIMAL(10,2)
+    ) AS ProfitMarginPercentage
+
+FROM SalesOrders o
+
+INNER JOIN SalesOrderDetails d
+    ON o.OrderID = d.OrderID
+
+INNER JOIN ProductVariants v
+    ON d.VariantID = v.VariantID
+
+INNER JOIN Products p
+    ON v.ProductID = p.ProductID
+
+WHERE o.OrderStatus = 'Completed';
+GO
+
+
+
+
+
+
+
+SELECT
+    OrderStatus,
+
+    COUNT(*) AS TotalOrders,
+
+    CAST(
+        COUNT(*) * 100.0 /
+        (SELECT COUNT(*) FROM SalesOrders)
+        AS DECIMAL(10,2)
+    ) AS Percentage
+
+FROM SalesOrders
+
+GROUP BY OrderStatus
+
+ORDER BY TotalOrders DESC;
+GO
+
+
+
+
+
+
+SELECT
+    rd.ReturnReason,
+
+    COUNT(*) AS ReturnLines,
+
+    SUM(rd.ReturnQuantity) AS TotalReturnedQuantity
+
+FROM Returns r
+
+INNER JOIN ReturnDetails rd
+    ON r.ReturnID = rd.ReturnID
+
+GROUP BY rd.ReturnReason
+
+ORDER BY TotalReturnedQuantity DESC;
+GO
+
+
+
+
+
+SELECT
+    c.City,
+    COUNT(DISTINCT o.OrderID) AS TotalOrders,
+    SUM(d.Quantity * d.UnitPrice) AS TotalSales
+FROM Customers c
+INNER JOIN SalesOrders o
+    ON c.CustomerID = o.CustomerID
+INNER JOIN SalesOrderDetails d
+    ON o.OrderID = d.OrderID
+WHERE o.OrderStatus = 'Completed'
+GROUP BY c.City
+ORDER BY TotalSales DESC;
+GO
+
+
+
+
+
+WITH OrderTotals AS
+(
+    SELECT
+        o.OrderID,
+        SUM(d.Quantity * d.UnitPrice) AS OrderTotal
+    FROM SalesOrders o
+    INNER JOIN SalesOrderDetails d
+        ON o.OrderID = d.OrderID
+    WHERE o.OrderStatus = 'Completed'
+    GROUP BY o.OrderID
+)
+SELECT
+    COUNT(*) AS TotalCompletedOrders,
+    AVG(OrderTotal) AS AverageOrderValue
+FROM OrderTotals;
+GO
+
+
+
+
+WITH OrderTotals AS
+(
+    SELECT
+        o.OrderID,
+        c.City,
+        SUM(d.Quantity * d.UnitPrice) AS OrderTotal
+    FROM SalesOrders o
+    INNER JOIN Customers c
+        ON o.CustomerID = c.CustomerID
+    INNER JOIN SalesOrderDetails d
+        ON o.OrderID = d.OrderID
+    WHERE o.OrderStatus = 'Completed'
+    GROUP BY o.OrderID, c.City
+)
+SELECT
+    City,
+    COUNT(*) AS TotalOrders,
+    AVG(OrderTotal) AS AverageOrderValue
+FROM OrderTotals
+GROUP BY City
+ORDER BY AverageOrderValue DESC;
+GO
+
+
+
+
+SELECT
+    PaymentMethod,
+    PaymentStatus,
+    COUNT(*) AS TotalPayments,
+    SUM(Amount) AS TotalAmount
+FROM Payments
+GROUP BY
+    PaymentMethod,
+    PaymentStatus
+ORDER BY TotalPayments DESC;
+GO
+
+
+
+
+
+WITH SoldUnits AS
+(
+    SELECT
+        SUM(d.Quantity) AS TotalSold
+    FROM SalesOrders o
+    INNER JOIN SalesOrderDetails d
+        ON o.OrderID = d.OrderID
+    WHERE o.OrderStatus = 'Completed'
+),
+ReturnedUnits AS
+(
+    SELECT
+        SUM(rd.ReturnQuantity) AS TotalReturned
+    FROM Returns r
+    INNER JOIN ReturnDetails rd
+        ON r.ReturnID = rd.ReturnID
+    WHERE r.ReturnStatus IN ('Approved', 'Completed')
+)
+SELECT
+    SoldUnits.TotalSold,
+    COALESCE(ReturnedUnits.TotalReturned, 0) AS TotalReturned,
+    CAST(
+        COALESCE(ReturnedUnits.TotalReturned, 0) * 100.0
+        / NULLIF(SoldUnits.TotalSold, 0)
+        AS DECIMAL(10,2)
+    ) AS ReturnRatePercentage
+FROM SoldUnits
+CROSS JOIN ReturnedUnits;
+
+
+
+GO

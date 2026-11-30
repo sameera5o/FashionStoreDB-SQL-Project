@@ -1,0 +1,50 @@
+
+USE FashionStoreDB;
+GO
+
+CREATE TABLE ReturnDetails (
+    ReturnDetailID INT PRIMARY KEY IDENTITY(1,1),
+    ReturnID INT NOT NULL,
+    OrderDetailID INT NOT NULL,
+    ReturnQuantity INT NOT NULL,
+    ReturnReason VARCHAR(100),
+
+    FOREIGN KEY (ReturnID)
+        REFERENCES Returns(ReturnID),
+
+    FOREIGN KEY (OrderDetailID)
+        REFERENCES SalesOrderDetails(OrderDetailID),
+
+    CHECK (ReturnQuantity > 0),
+
+    CONSTRAINT UQ_Return_OrderDetail
+        UNIQUE (ReturnID, OrderDetailID)
+);
+GO
+
+
+
+
+SELECT * FROM Returns;
+
+SELECT * FROM ReturnDetails;
+
+
+
+
+INSERT INTO ReturnDetails
+    (ReturnID, OrderDetailID, ReturnQuantity, ReturnReason)
+VALUES
+(1, 4, 1, 'Wrong Size'),
+(2, 9, 1, 'Color Not Suitable'),
+(3, 15, 1, 'Changed Mind'),
+(4, 21, 1, 'Damaged Product'),
+(5, 27, 1, 'Wrong Size'),
+(6, 35, 1, 'Product Defect'),
+(7, 42, 1, 'Wrong Size'),
+(8, 45, 1, 'Changed Mind'),
+(9, 50, 1, 'Color Not Suitable'),
+(10, 53, 1, 'Wrong Size');
+GO
+
+SELECT * FROM ReturnDetails;

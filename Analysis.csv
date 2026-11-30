@@ -1,0 +1,47 @@
+
+USE FashionStoreDB;
+GO
+
+SELECT 'Categories' AS TableName, COUNT(*) AS RecordCount
+FROM Categories
+
+UNION ALL
+
+SELECT 'Products', COUNT(*) FROM Products
+
+UNION ALL
+
+SELECT 'ProductVariants', COUNT(*) FROM ProductVariants
+
+UNION ALL
+
+SELECT 'Customers', COUNT(*) FROM Customers
+
+UNION ALL
+
+SELECT 'SalesOrders', COUNT(*) FROM SalesOrders
+
+UNION ALL
+
+SELECT 'SalesOrderDetails', COUNT(*) FROM SalesOrderDetails
+
+UNION ALL
+
+SELECT 'Payments', COUNT(*) FROM Payments
+
+UNION ALL
+
+SELECT 'Suppliers', COUNT(*) FROM Suppliers
+
+UNION ALL
+
+SELECT 'ProductSuppliers', COUNT(*) FROM ProductSuppliers
+
+UNION ALL
+
+SELECT 'Returns', COUNT(*) FROM Returns
+
+UNION ALL
+
+SELECT 'ReturnDetails', COUNT(*) FROM ReturnDetails;
+GO

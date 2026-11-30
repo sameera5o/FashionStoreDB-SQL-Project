@@ -1,0 +1,103 @@
+USE FashionStoreDB;
+GO
+
+CREATE TABLE Products (
+ProductID INT PRIMARY KEY IDENTITY(1,1),
+ProductName VARCHAR(100) NOT NULL,
+CategoryID INT NOT NULL,
+Brand VARCHAR(50),
+CostPrice DECIMAL(10,2) NOT NULL,
+SellingPrice DECIMAL(10,2) NOT NULL,
+IsActive BIT NOT NULL DEFAULT 1,
+
+FOREIGN KEY (CategoryID)
+REFERENCES Categories(CategoryID),
+
+CHECK (CostPrice >= 0),
+CHECK (SellingPrice >= 0)
+);
+GO
+
+__________________________________
+
+SELECT *
+FROM Products;
+
+________________________________
+
+INSERT INTO Products
+    (ProductName, CategoryID, Brand, CostPrice, SellingPrice)
+VALUES
+('Basic Cotton T-Shirt', 1, 'Urban Style', 18, 45),
+('Oversized T-Shirt', 1, 'Urban Style', 25, 65),
+('Printed T-Shirt', 1, 'Street Wear', 22, 59),
+('Classic White Shirt', 2, 'Modern Fit', 35, 85),
+('Casual Denim Shirt', 2, 'Modern Fit', 45, 110),
+('Slim Fit Jeans', 3, 'Denim House', 55, 130),
+('Straight Leg Jeans', 3, 'Denim House', 60, 145),
+('Wide Leg Jeans', 3, 'Urban Style', 65, 155),
+('Classic Trousers', 4, 'Modern Fit', 50, 120),
+('Wide Leg Trousers', 4, 'Modern Fit', 55, 135),
+('Casual Summer Dress', 5, 'Daily Wear', 40, 99),
+('Floral Midi Dress', 5, 'Daily Wear', 48, 115),
+('Basic Hoodie', 6, 'Urban Style', 45, 110),
+('Oversized Hoodie', 6, 'Street Wear', 55, 135),
+('Cotton Sweatshirt', 7, 'Urban Style', 38, 95),
+('Zip Jacket', 8, 'Modern Fit', 70, 165),
+('Denim Jacket', 8, 'Denim House', 85, 195),
+('Casual Shorts', 9, 'Daily Wear', 25, 65),
+('Denim Shorts', 9, 'Denim House', 35, 85),
+('Sleeveless Top', 10, 'Daily Wear', 20, 55);
+GO
+
+SELECT * FROM Products;
+
+
+_________________________________________
+
+;WITH Numbers AS
+(
+    SELECT 1 AS n
+
+    UNION ALL
+
+    SELECT n + 1
+    FROM Numbers
+    WHERE n < 80
+)
+
+INSERT INTO Products
+    (ProductName, CategoryID, Brand, CostPrice, SellingPrice)
+
+SELECT
+    CONCAT('Fashion Product ', n),
+    ((n - 1) % 10) + 1,
+
+    CASE n % 4
+        WHEN 0 THEN 'Urban Style'
+        WHEN 1 THEN 'Modern Fit'
+        WHEN 2 THEN 'Daily Wear'
+        ELSE 'Street Wear'
+    END,
+
+    20 + (n % 10) * 5,
+
+    20 + (n % 10) * 5 + 35
+
+FROM Numbers
+WHERE NOT EXISTS
+(
+    SELECT 1
+    FROM Products p
+    WHERE p.ProductName = CONCAT('Fashion Product ', n)
+)
+OPTION (MAXRECURSION 0);
+GO
+
+__________________________________
+
+SELECT COUNT(*) AS TotalProducts
+FROM Products;
+
+
+__________________________________

@@ -1,0 +1,123 @@
+USE FashionStoreDB;
+GO
+
+CREATE TABLE ProductVariants (
+VarianID INT PRIMARY KEY IDENTITY (1,1),
+ProductID INT NOT NULL,
+SKU VARCHAR(30) NOT NULL UNIQUE,
+Color VARCHAR(30) NOT NULL,
+Size VARCHAR(20) NOT NULL,
+StockQuantity INT NOT NULL DEFAULT 0, 
+
+FOREIGN KEY (ProductID)
+REFERENCES Products(ProductID),
+
+CHECK (StockQuantity >= 0),
+
+CONSTRAINT UQ_Product_Color_Size
+UNIQUE (ProductID, Color, Size)
+);
+GO
+
+
+
+SELECT*
+FROM ProductVariants;
+
+
+EXEC sp_rename 'ProductVariants.varianid', 'VariantID', 'COLUMN';
+
+
+
+INSERT INTO ProductVariants
+    (ProductID, SKU, Color, Size, StockQuantity)
+VALUES
+(1, 'TS001-WH-S', 'White', 'S', 20),
+(1, 'TS001-WH-M', 'White', 'M', 15),
+(1, 'TS001-WH-L', 'White', 'L', 12),
+(1, 'TS001-BK-S', 'Black', 'S', 18),
+(1, 'TS001-BK-M', 'Black', 'M', 12),
+(1, 'TS001-BK-L', 'Black', 'L', 10),
+(1, 'TS001-BG-S', 'Beige', 'S', 10),
+(1, 'TS001-BG-M', 'Beige', 'M', 14),
+(1, 'TS001-BG-L', 'Beige', 'L', 8),
+
+(2, 'TS002-WH-M', 'White', 'M', 15),
+(2, 'TS002-BK-M', 'Black', 'M', 20),
+(2, 'TS002-GY-M', 'Grey', 'M', 12),
+
+(3, 'TS003-WH-L', 'White', 'L', 10),
+(3, 'TS003-BK-L', 'Black', 'L', 15),
+
+(4, 'SH001-WH-M', 'White', 'M', 18),
+(4, 'SH001-BL-M', 'Blue', 'M', 12),
+
+(5, 'SH002-BL-L', 'Blue', 'L', 10),
+(5, 'SH002-BK-L', 'Black', 'L', 8),
+
+(6, 'JN001-BL-30', 'Blue', '30', 15),
+(6, 'JN001-BL-32', 'Blue', '32', 12);
+GO
+
+SELECT * FROM ProductVariants;
+
+
+_____________________________________
+
+;WITH Colors AS
+(
+    SELECT 'Black' AS Color
+    UNION ALL SELECT 'White'
+    UNION ALL SELECT 'Beige'
+    UNION ALL SELECT 'Blue'
+),
+Sizes AS
+(
+    SELECT 'S' AS Size
+    UNION ALL SELECT 'M'
+    UNION ALL SELECT 'L'
+    UNION ALL SELECT 'XL'
+    UNION ALL SELECT 'XXL'
+),
+ProductsToExpand AS
+(
+    SELECT ProductID
+    FROM Products
+    WHERE ProductID BETWEEN 21 AND 100
+)
+
+INSERT INTO ProductVariants
+    (ProductID, SKU, Color, Size, StockQuantity)
+
+SELECT
+    p.ProductID,
+
+    CONCAT(
+        'PR', p.ProductID,
+        '-', c.Color,
+        '-', s.Size
+    ),
+
+    c.Color,
+    s.Size,
+
+    5 + ((p.ProductID + LEN(c.Color) + LEN(s.Size)) % 46)
+
+FROM ProductsToExpand p
+CROSS JOIN Colors c
+CROSS JOIN Sizes s
+
+WHERE NOT EXISTS
+(
+    SELECT 1
+    FROM ProductVariants v
+    WHERE v.ProductID = p.ProductID
+      AND v.Color = c.Color
+      AND v.Size = s.Size
+);
+GO
+
+____________________________________________
+
+SELECT COUNT(*) AS TotalVariants
+FROM ProductVariants;
